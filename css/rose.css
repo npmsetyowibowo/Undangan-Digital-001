@@ -1,0 +1,13 @@
+/* Black + dark-red theme layer (loaded after guest.css). */
+html,body,html[data-bs-theme] body{background:#050303!important;color:#fff}
+html[data-bs-theme] .bg-white-black{background-color:#050303!important;color:#fff}
+html[data-bs-theme] .bg-light-dark{background-color:#0b0304!important;color:#fff}
+html[data-bs-theme] .bg-theme-auto{background-color:#19090B!important}
+#welcome{background:radial-gradient(ellipse at 50% 35%,#3D0008,#050303 70%)!important;overflow:hidden}
+#button-theme{display:none!important}
+.progress-bar{background-color:#A40012!important}
+.btn-light{background:#650000!important;border-color:#A40012!important;color:#fff!important}
+.btn-light:hover{background:#A40012!important}
+#root section{position:relative;overflow:hidden}
+.rose-deco{position:absolute;pointer-events:none;z-index:0;max-width:none}
+#root section>*:not(.rose-deco):not(.position-absolute),#welcome>div{position:relative;z-index:1}

@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tes Firebase</title>
+<style>body{font:15px/1.6 system-ui;background:#050303;color:#fff;padding:16px}li{margin:6px 0;list-style:none}button{padding:10px 14px;margin:8px 8px 0 0;border-radius:8px;border:0;background:#A40012;color:#fff}small{color:#D5CACA;word-break:break-all}</style></head>
+<body><h3>Tes koneksi Firebase</h3><ul id="o"></ul><button id="del" hidden>Hapus dokumen tes</button><button onclick="location.reload()">Ulangi</button>
+<script src="./js/firebase-config.js"></script>
+<script type="module">
+const o=document.getElementById("o"),say=(ok,t,d="")=>o.insertAdjacentHTML("beforeend",`<li>${ok?"✅":"❌"} ${t}<br><small>${d}</small></li>`);
+const nf={cache:"no-store"};
+try{const h=await(await fetch("../index.html",nf)).text();
+ say(h.includes("firebase.local")&&h.includes("firebase-api.js"),"index.html di hosting versi BARU (Firebase)",h.includes("api.ulems.my.id")?"Masih memakai server LAMA (api.ulems.my.id). Upload ulang index.html.":"data-url sudah firebase.local");
+ say(h.includes("site-settings.js"),"index.html memuat site-settings.js (versi terbaru)",h.includes("site-settings.js")?"ok":"index.html masih versi lama, upload ulang index.html");const ss=await fetch("./js/site-settings.js",nf);say(ss.ok,"site-settings.js ada di hosting","status "+ss.status);const dh=await(await fetch("../dashboard.html",nf)).text();say(dh.includes("Cerita"),"dashboard.html versi terbaru",dh.includes("Cerita")?"ok":"dashboard.html masih versi lama");const j=await fetch("./js/firebase-api.js",nf);say(j.ok,"firebase-api.js ada di hosting","status "+j.status)}catch(e){say(false,"Gagal cek index.html",e.message)}
+const c=window.FIREBASE_CONFIG||{};say(!!c.projectId,"Config terisi","projectId: "+(c.projectId||"KOSONG"));
+try{const V="https://www.gstatic.com/firebasejs/10.12.2/";
+ const [{initializeApp},A,F]=await Promise.all([import(V+"firebase-app.js"),import(V+"firebase-auth.js"),import(V+"firebase-firestore.js")]);
+ const app=initializeApp(c),auth=A.getAuth(app),db=F.getFirestore(app);
+ const u=(await A.signInAnonymously(auth)).user;say(true,"Anonymous Auth berhasil","uid "+u.uid);
+ const col=F.collection(db,"comments");
+ const ref=await F.addDoc(col,{name:"Tes",comment:"tes koneksi",presence:true,parent:null,uid:u.uid,like_count:0,createdAt:F.serverTimestamp()});
+ say(true,"Tulis ke Firestore berhasil","doc id "+ref.id+" (cek tab Data > comments)");
+ const n=(await F.getDocs(col)).size;say(true,"Baca dari Firestore berhasil",n+" dokumen di koleksi comments");
+ try{const st=await F.getDoc(F.doc(db,"settings","site"));say(true,"Baca settings/site berhasil",st.exists()?"Field tersimpan: "+Object.keys(st.data()).join(", "):"Dokumen belum ada: belum pernah menekan Simpan di dashboard")}catch(e){say(false,"Baca settings/site GAGAL: "+(e.code||e.message),"Rules belum di-publish ulang dengan versi terbaru (harus ada match /settings).")}
+ const b=document.getElementById("del");b.hidden=false;b.onclick=async()=>{await F.deleteDoc(ref);b.hidden=true;say(true,"Dokumen tes dihapus")};
+}catch(e){const m=String(e.code||e.message);say(false,"Gagal: "+m,m.includes("operation-not-allowed")||m.includes("admin-restricted")?"Aktifkan Anonymous di Authentication > Sign-in method.":m.includes("permission-denied")?"Rules belum di-Publish atau tidak sama dengan firestore.rules.":m.includes("unauthorized-domain")?"Tambah domain di Authentication > Settings > Authorized domains.":m.includes("not-found")||m.includes("unavailable")?"Database Firestore belum dibuat / project salah.":e.message)}
+</script></body></html>
